@@ -59,29 +59,42 @@ npm run start
 - `npm run build` — create production build
 - `npm run start` — run production server
 - `npm run lint` — run lint checks
+- `npm run test:smoke` — run Playwright smoke tests
+- `npm run test:smoke:ui` — open Playwright UI mode
 
 ## Architecture
 
 - `app/api/stream/route.ts`: SSE endpoint streaming live events
-- `lib/dataSource.ts`: data-source abstraction + simulator + real-feed stubs
+- `app/api/history/route.ts`: persisted history endpoint
+- `lib/dataSource.ts`: data-source abstraction + simulator + real-feed adapters
+- `lib/eventHistory.ts`: event persistence (`.data/events.jsonl`) + readback
 - `store/cyberStore.ts`: central state and controls
 - `hooks/useAttackStream.ts`: EventSource client hook
 - `components/cyber/*`: dashboard modules (globe/map, HUD, feed, controls, drawer, ticker, hero)
 
 ## Real data adapters
 
-Simulation is the default source. Adapter stubs are prepared for:
+Simulation is the default source. Implemented adapters:
+
+- AbuseIPDB (blacklist-driven enrichment)
+- GreyNoise (community intel enrichment)
+
+Fallback adapters (currently simulated source fallback):
 
 - abuse.ch
-- AbuseIPDB
-- GreyNoise
 - Cloudflare Radar
 
-To integrate a real feed:
+To use real provider enrichment:
 
 1. Set `ATTACK_DATA_SOURCE` in `.env.local`.
-2. Implement adapter logic inside `lib/dataSource.ts` under `StubRealFeedDataSource` replacement.
-3. Normalize incoming payloads to the `AttackEvent` shape.
+2. Provide corresponding API key (`ABUSEIPDB_API_KEY` or `GREYNOISE_API_KEY`).
+3. Keep simulator as fallback when provider API is unavailable/rate-limited.
+
+## Persistence
+
+- Streamed events are persisted server-side into `.data/events.jsonl`.
+- Clients hydrate initial state from `/api/history` before subscribing to live SSE.
+- This improves continuity across refreshes and supports future analytics backfill.
 
 ## Notes
 

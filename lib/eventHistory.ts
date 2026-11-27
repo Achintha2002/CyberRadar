@@ -2,7 +2,7 @@ import { mkdir, readFile, appendFile } from "node:fs/promises";
 import path from "node:path";
 import type { AttackEvent } from "@/lib/dataSource";
 
-const MAX_HISTORY = 2000;
+const MAX_HISTORY = Number(process.env.HISTORY_LIMIT ?? "2000");
 const dataDir = path.join(process.cwd(), ".data");
 const historyFile = path.join(dataDir, "events.jsonl");
 
