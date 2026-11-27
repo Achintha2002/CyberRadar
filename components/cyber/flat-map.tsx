@@ -32,11 +32,10 @@ export const FlatMap = ({ arcs, impacts, highlightedEventId, onCountrySelect }: 
                   const country = typeof properties.name === "string" ? properties.name : null;
                   onCountrySelect(country);
                 }}
-                style={{
-                  default: { fill: "rgba(148,163,184,0.08)", stroke: "rgba(0,240,255,0.35)", strokeWidth: 0.4 },
-                  hover: { fill: "rgba(56,189,248,0.2)", stroke: "rgba(0,240,255,0.8)", strokeWidth: 0.6 },
-                  pressed: { fill: "rgba(56,189,248,0.3)", stroke: "rgba(0,240,255,1)", strokeWidth: 0.8 },
-                } as any}
+                fill="rgba(148,163,184,0.08)"
+                stroke="rgba(0,240,255,0.35)"
+                strokeWidth={0.4}
+                className="transition hover:fill-cyan-300/20 hover:stroke-cyan-300/80"
               />
             ))
           }

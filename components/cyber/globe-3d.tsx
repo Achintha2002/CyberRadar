@@ -24,7 +24,7 @@ type CountryFeature = {
 };
 
 export const Globe3D = ({ arcs, impacts, highlightedEventId, onCountrySelect }: Globe3DProps) => {
-  const globeRef = useRef<any>(null);
+  const globeRef = useRef<{ controls: () => { autoRotate: boolean; autoRotateSpeed: number; enableDamping: boolean; dampingFactor: number } } | null>(null);
   const [countries, setCountries] = useState<CountryFeature[]>([]);
 
   useEffect(() => {
