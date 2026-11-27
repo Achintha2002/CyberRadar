@@ -344,7 +344,7 @@ class IntelBackedDataSource implements AttackDataSource {
       }),
     );
 
-    const entries = responses.filter((item): item is IntelSignal => item !== null);
+    const entries = responses.filter((item): item is NonNullable<typeof item> => item !== null);
     if (entries.length > 0) {
       this.queue = entries;
     }
