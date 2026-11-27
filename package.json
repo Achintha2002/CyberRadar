@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test:smoke": "playwright test",
+    "test:smoke": "npm run build && playwright test",
     "test:smoke:ui": "playwright test --ui"
   },
   "dependencies": {
