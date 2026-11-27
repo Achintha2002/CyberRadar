@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { feature } from "topojson-client";
+import type { GlobeMethods } from "react-globe.gl";
 import type { ArcDatum, ImpactDatum } from "@/store/cyberStore";
 import { ATTACK_TYPE_COLORS } from "@/lib/constants";
 
@@ -24,7 +25,7 @@ type CountryFeature = {
 };
 
 export const Globe3D = ({ arcs, impacts, highlightedEventId, onCountrySelect }: Globe3DProps) => {
-  const globeRef = useRef<{ controls: () => { autoRotate: boolean; autoRotateSpeed: number; enableDamping: boolean; dampingFactor: number } } | null>(null);
+  const globeRef = useRef<GlobeMethods | undefined>(undefined);
   const [countries, setCountries] = useState<CountryFeature[]>([]);
 
   useEffect(() => {
@@ -40,14 +41,15 @@ export const Globe3D = ({ arcs, impacts, highlightedEventId, onCountrySelect }: 
   }, []);
 
   useEffect(() => {
-    if (!globeRef.current) {
+    const controls = globeRef.current?.controls();
+    if (!controls) {
       return;
     }
 
-    globeRef.current.controls().autoRotate = true;
-    globeRef.current.controls().autoRotateSpeed = 0.35;
-    globeRef.current.controls().enableDamping = true;
-    globeRef.current.controls().dampingFactor = 0.06;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.35;
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
   }, []);
 
   const ringData = useMemo(() => impacts.filter((impact) => Date.now() - impact.at < 2200), [impacts]);

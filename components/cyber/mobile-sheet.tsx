@@ -8,7 +8,7 @@ import { LiveFeed } from "@/components/cyber/live-feed";
 export const MobileSheet = () => {
   return (
     <Sheet>
-      <SheetTrigger asChild>
+      <SheetTrigger>
         <Button className="xl:hidden" variant="outline">Open Panels</Button>
       </SheetTrigger>
       <SheetContent side="bottom" className="h-[88vh] overflow-y-auto border-white/15 bg-[#05070f]/95 p-3">
