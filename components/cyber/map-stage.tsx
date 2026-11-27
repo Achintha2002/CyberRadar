@@ -5,18 +5,19 @@ import { useMemo } from "react";
 import { useCyberStore } from "@/store/cyberStore";
 import { filterEvents } from "@/lib/analytics";
 
-const Globe3D = dynamic(() => import("@/components/cyber/globe-3d").then((mod) => mod.Globe3D), {
-  ssr: false,
-  loading: () => <div className="h-full w-full animate-pulse rounded-3xl bg-white/5" />,
-});
-
-const FlatMap = dynamic(() => import("@/components/cyber/flat-map").then((mod) => mod.FlatMap), {
-  ssr: false,
-  loading: () => <div className="h-full w-full animate-pulse rounded-3xl bg-white/5" />,
-});
+const FlatMap = dynamic(
+  () => import("@/components/cyber/flat-map").then((mod) => mod.FlatMap),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-full w-full items-center justify-center rounded-3xl bg-[#040812]/80">
+        <div className="h-full w-full animate-pulse rounded-3xl bg-white/[0.04]" />
+      </div>
+    ),
+  }
+);
 
 export const MapStage = () => {
-  const viewMode = useCyberStore((state) => state.viewMode);
   const arcs = useCyberStore((state) => state.arcs);
   const impacts = useCyberStore((state) => state.impacts);
   const events = useCyberStore((state) => state.events);
@@ -24,28 +25,28 @@ export const MapStage = () => {
   const highlightedEventId = useCyberStore((state) => state.highlightedEventId);
   const setSelectedCountry = useCyberStore((state) => state.setSelectedCountry);
 
-  const filteredIds = useMemo(() => new Set(filterEvents(events, filters).map((event) => event.id)), [events, filters]);
+  const filteredIds = useMemo(
+    () => new Set(filterEvents(events, filters).map((event) => event.id)),
+    [events, filters]
+  );
 
-  const filteredArcs = useMemo(() => arcs.filter((arc) => filteredIds.has(arc.id)), [arcs, filteredIds]);
-  const filteredImpacts = useMemo(() => impacts.filter((impact) => filteredIds.has(impact.id)), [impacts, filteredIds]);
+  const filteredArcs = useMemo(
+    () => arcs.filter((arc) => filteredIds.has(arc.id)),
+    [arcs, filteredIds]
+  );
+  const filteredImpacts = useMemo(
+    () => impacts.filter((impact) => filteredIds.has(impact.id)),
+    [impacts, filteredIds]
+  );
 
-  if (viewMode === "flat") {
-    return (
+  return (
+    <div className="relative h-full w-full">
       <FlatMap
         arcs={filteredArcs}
         impacts={filteredImpacts}
         highlightedEventId={highlightedEventId}
         onCountrySelect={setSelectedCountry}
       />
-    );
-  }
-
-  return (
-    <Globe3D
-      arcs={filteredArcs}
-      impacts={filteredImpacts}
-      highlightedEventId={highlightedEventId}
-      onCountrySelect={setSelectedCountry}
-    />
+    </div>
   );
 };
