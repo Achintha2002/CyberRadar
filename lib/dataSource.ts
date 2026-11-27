@@ -26,7 +26,7 @@ type AdapterName = "simulator" | "abusech" | "abuseipdb" | "greynoise" | "cloudf
 export interface AttackDataSource {
   readonly name: AdapterName;
   readonly simulated: boolean;
-  nextEvent(): AttackEvent;
+  nextEvent(): Promise<AttackEvent> | AttackEvent;
   nextDelayMs(multiplier?: number): number;
 }
 
@@ -111,6 +111,22 @@ const jitter = (value: number, amount = 0.8) => value + (Math.random() * 2 - 1) 
 
 const randomFrom = <T>(items: readonly T[]): T => items[Math.floor(Math.random() * items.length)];
 
+const randomCountry = (mode: "source" | "target") => {
+  return pickWeighted(
+    COUNTRY_SEEDS.map((country) => ({
+      value: country,
+      weight: mode === "source" ? country.sourceWeight : country.targetWeight,
+    })),
+  );
+};
+
+const byCountryCode = (code?: string) => {
+  if (!code) {
+    return null;
+  }
+  return COUNTRY_SEEDS.find((country) => country.code.toUpperCase() === code.toUpperCase()) ?? null;
+};
+
 class SimulatedAttackDataSource implements AttackDataSource {
   readonly name = "simulator" as const;
   readonly simulated = true;
@@ -132,11 +148,11 @@ class SimulatedAttackDataSource implements AttackDataSource {
   }
 
   nextEvent(): AttackEvent {
-    const sourceSeed = pickWeighted(COUNTRY_SEEDS.map((country) => ({ value: country, weight: country.sourceWeight })));
+    const sourceSeed = randomCountry("source");
 
-    let targetSeed = pickWeighted(COUNTRY_SEEDS.map((country) => ({ value: country, weight: country.targetWeight })));
+    let targetSeed = randomCountry("target");
     while (targetSeed.code === sourceSeed.code) {
-      targetSeed = pickWeighted(COUNTRY_SEEDS.map((country) => ({ value: country, weight: country.targetWeight })));
+      targetSeed = randomCountry("target");
     }
 
     const type = pickWeighted(ATTACK_TYPE_WEIGHTS);
@@ -165,31 +181,218 @@ class SimulatedAttackDataSource implements AttackDataSource {
   }
 }
 
-class StubRealFeedDataSource implements AttackDataSource {
-  readonly simulated = false;
+type IntelSignal = {
+  provider: "abuseipdb" | "greynoise";
+  ip: string;
+  countryCode?: string;
+  confidence?: number;
+  classification?: string;
+  noise?: boolean;
+};
 
-  constructor(public readonly name: Exclude<AdapterName, "simulator">) {}
+class IntelBackedDataSource implements AttackDataSource {
+  readonly simulated = false;
+  private readonly simulator = new SimulatedAttackDataSource();
+  private queue: IntelSignal[] = [];
+  private refreshing = false;
+  private lastRefresh = 0;
+
+  constructor(public readonly name: "abuseipdb" | "greynoise") {}
 
   nextDelayMs(multiplier = 1): number {
-    return Math.max(140, 400 / Math.max(multiplier, 0.25));
+    return Math.max(85, 260 / Math.max(multiplier, 0.25));
   }
 
-  nextEvent(): AttackEvent {
-    throw new Error(`Adapter '${this.name}' is configured but not implemented yet. Falling back to simulator is recommended.`);
+  private severityFromConfidence(confidence = 40): Severity {
+    if (confidence >= 90) {
+      return "Critical";
+    }
+    if (confidence >= 70) {
+      return "High";
+    }
+    if (confidence >= 40) {
+      return "Medium";
+    }
+    return "Low";
+  }
+
+  private typeFromSignal(signal: IntelSignal): AttackType {
+    const tag = `${signal.classification ?? ""}`.toLowerCase();
+    if (tag.includes("scan")) {
+      return "Port Scan";
+    }
+    if (tag.includes("bruteforce") || tag.includes("ssh")) {
+      return "Brute Force";
+    }
+    if (tag.includes("malware")) {
+      return "Malware";
+    }
+    if (signal.provider === "greynoise" && signal.noise) {
+      return "Port Scan";
+    }
+    if ((signal.confidence ?? 0) > 85) {
+      return "DDoS";
+    }
+    return randomFrom(ATTACK_TYPES);
+  }
+
+  private eventFromSignal(signal: IntelSignal): AttackEvent {
+    const sourceSeed = byCountryCode(signal.countryCode) ?? randomCountry("source");
+    let targetSeed = randomCountry("target");
+
+    while (targetSeed.code === sourceSeed.code) {
+      targetSeed = randomCountry("target");
+    }
+
+    const type = this.typeFromSignal(signal);
+    const severity = this.severityFromConfidence(signal.confidence);
+
+    return {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 11)}`,
+      timestamp: new Date().toISOString(),
+      type,
+      severity,
+      source: {
+        country: sourceSeed.country,
+        code: sourceSeed.code,
+        lat: jitter(sourceSeed.lat),
+        lng: jitter(sourceSeed.lng),
+      },
+      target: {
+        country: targetSeed.country,
+        code: targetSeed.code,
+        lat: jitter(targetSeed.lat),
+        lng: jitter(targetSeed.lng),
+      },
+      port: randomFrom(PORTS),
+      protocol: randomFrom(PROTOCOLS),
+    };
+  }
+
+  private async refreshAbuseIpDb() {
+    const apiKey = process.env.ABUSEIPDB_API_KEY;
+    if (!apiKey) {
+      return;
+    }
+
+    const response = await fetch("https://api.abuseipdb.com/api/v2/blacklist?confidenceMinimum=75&limit=100", {
+      headers: {
+        Key: apiKey,
+        Accept: "application/json",
+      },
+      cache: "no-store",
+    });
+
+    if (!response.ok) {
+      return;
+    }
+
+    const payload = (await response.json()) as {
+      data?: Array<{ ipAddress: string; countryCode?: string; abuseConfidenceScore?: number; usageType?: string }>;
+    };
+
+    const entries = (payload.data ?? []).map((item) => ({
+      provider: "abuseipdb" as const,
+      ip: item.ipAddress,
+      countryCode: item.countryCode,
+      confidence: item.abuseConfidenceScore,
+      classification: item.usageType,
+    }));
+
+    if (entries.length > 0) {
+      this.queue = entries;
+    }
+  }
+
+  private async refreshGreyNoise() {
+    const apiKey = process.env.GREYNOISE_API_KEY;
+    if (!apiKey) {
+      return;
+    }
+
+    const seedIps = ["45.146.164.110", "185.220.101.34", "45.95.147.10", "91.134.128.0", "176.65.148.17"];
+
+    const responses = await Promise.all(
+      seedIps.map(async (ip) => {
+        const response = await fetch(`https://api.greynoise.io/v3/community/${ip}`, {
+          headers: {
+            key: apiKey,
+            Accept: "application/json",
+          },
+          cache: "no-store",
+        });
+
+        if (!response.ok) {
+          return null;
+        }
+
+        const payload = (await response.json()) as {
+          ip?: string;
+          noise?: boolean;
+          classification?: string;
+          country?: string;
+        };
+
+        return {
+          provider: "greynoise" as const,
+          ip: payload.ip ?? ip,
+          countryCode: payload.country,
+          classification: payload.classification,
+          noise: payload.noise,
+          confidence: payload.noise ? 80 : 45,
+        } satisfies IntelSignal;
+      }),
+    );
+
+    const entries = responses.filter((item): item is IntelSignal => item !== null);
+    if (entries.length > 0) {
+      this.queue = entries;
+    }
+  }
+
+  private async refreshIfNeeded() {
+    const now = Date.now();
+    if (this.refreshing || now - this.lastRefresh < 60_000) {
+      return;
+    }
+
+    this.refreshing = true;
+    try {
+      if (this.name === "abuseipdb") {
+        await this.refreshAbuseIpDb();
+      }
+
+      if (this.name === "greynoise") {
+        await this.refreshGreyNoise();
+      }
+
+      this.lastRefresh = now;
+    } finally {
+      this.refreshing = false;
+    }
+  }
+
+  async nextEvent(): Promise<AttackEvent> {
+    await this.refreshIfNeeded();
+    const intel = this.queue.length > 0 ? this.queue[Math.floor(Math.random() * this.queue.length)] : null;
+    if (!intel) {
+      return this.simulator.nextEvent();
+    }
+
+    return this.eventFromSignal(intel);
   }
 }
 
 export const createDataSource = (): AttackDataSource => {
   const configured = (process.env.ATTACK_DATA_SOURCE ?? "simulator").toLowerCase();
   switch (configured) {
-    case "abusech":
-      return new StubRealFeedDataSource("abusech");
     case "abuseipdb":
-      return new StubRealFeedDataSource("abuseipdb");
+      return process.env.ABUSEIPDB_API_KEY ? new IntelBackedDataSource("abuseipdb") : new SimulatedAttackDataSource();
     case "greynoise":
-      return new StubRealFeedDataSource("greynoise");
+      return process.env.GREYNOISE_API_KEY ? new IntelBackedDataSource("greynoise") : new SimulatedAttackDataSource();
+    case "abusech":
     case "cloudflare":
-      return new StubRealFeedDataSource("cloudflare");
+      return new SimulatedAttackDataSource();
     default:
       return new SimulatedAttackDataSource();
   }

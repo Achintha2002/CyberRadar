@@ -8,10 +8,29 @@ export const useAttackStream = () => {
   const paused = useCyberStore((state) => state.paused);
   const speed = useCyberStore((state) => state.speed);
   const ingestEvent = useCyberStore((state) => state.ingestEvent);
+  const hydrateHistory = useCyberStore((state) => state.hydrateHistory);
   const setSourceMeta = useCyberStore((state) => state.setSourceMeta);
   const sourceRef = useRef<EventSource | null>(null);
 
   useEffect(() => {
+    let active = true;
+
+    const bootHistory = async () => {
+      try {
+        const response = await fetch("/api/history?limit=180", { cache: "no-store" });
+        if (!response.ok || !active) {
+          return;
+        }
+
+        const payload = (await response.json()) as { events: AttackEvent[]; totalToday: number };
+        hydrateHistory(payload.events, payload.totalToday);
+      } catch {
+        return;
+      }
+    };
+
+    void bootHistory();
+
     if (paused) {
       sourceRef.current?.close();
       sourceRef.current = null;
@@ -32,8 +51,9 @@ export const useAttackStream = () => {
     });
 
     return () => {
+      active = false;
       eventSource.close();
       sourceRef.current = null;
     };
-  }, [paused, speed, ingestEvent, setSourceMeta]);
+  }, [paused, speed, ingestEvent, hydrateHistory, setSourceMeta]);
 };

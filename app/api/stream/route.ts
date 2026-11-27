@@ -1,4 +1,5 @@
 import { createDataSource } from "@/lib/dataSource";
+import { persistEvent } from "@/lib/eventHistory";
 
 export const runtime = "nodejs";
 
@@ -17,20 +18,23 @@ export async function GET(request: Request) {
       let cancelled = false;
       let dataSource = createDataSource();
 
-      const emit = () => {
+      const emit = async () => {
         if (cancelled) {
           return;
         }
 
         try {
-          const payload = dataSource.nextEvent();
+          const payload = await Promise.resolve(dataSource.nextEvent());
           controller.enqueue(toSseMessage(payload, "attack"));
+          await persistEvent(payload);
         } catch {
           dataSource = createDataSource();
         }
 
         const delay = dataSource.nextDelayMs(multiplier);
-        setTimeout(emit, delay);
+        setTimeout(() => {
+          void emit();
+        }, delay);
       };
 
       controller.enqueue(toSseMessage({
@@ -44,7 +48,7 @@ export async function GET(request: Request) {
         }
       }, 12000);
 
-      emit();
+      void emit();
 
       request.signal.addEventListener("abort", () => {
         cancelled = true;

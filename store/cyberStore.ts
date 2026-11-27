@@ -58,6 +58,7 @@ type CyberState = {
   attacksPerSecond: number;
   rateSamples: EventRateSample[];
   ingestEvent: (event: AttackEvent) => void;
+  hydrateHistory: (events: AttackEvent[], totalToday?: number) => void;
   setSelectedCountry: (country: string | null) => void;
   setHighlightedEvent: (eventId: string | null) => void;
   setPaused: (paused: boolean) => void;
@@ -105,6 +106,37 @@ export const useCyberStore = create<CyberState>((set) => ({
   totalToday: 0,
   attacksPerSecond: 0,
   rateSamples: [],
+  hydrateHistory: (events, totalToday) =>
+    set((state) => {
+      const normalized = [...events].slice(0, MAX_EVENTS);
+
+      return {
+        events: normalized,
+        arcs: normalized
+          .slice(0, MAX_ARCS)
+          .map((event) => ({
+            id: event.id,
+            startLat: event.source.lat,
+            startLng: event.source.lng,
+            endLat: event.target.lat,
+            endLng: event.target.lng,
+            type: event.type,
+            severity: event.severity,
+            timestamp: event.timestamp,
+          })),
+        impacts: normalized
+          .slice(0, MAX_IMPACTS)
+          .map((event) => ({
+            id: event.id,
+            lat: event.target.lat,
+            lng: event.target.lng,
+            type: event.type,
+            at: Date.now(),
+          })),
+        latestTicker: normalized.slice(0, MAX_TICKER),
+        totalToday: totalToday ?? state.totalToday,
+      };
+    }),
   ingestEvent: (event) =>
     set((state) => {
       const sampleNow = Date.now();
