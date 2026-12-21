@@ -14,6 +14,7 @@ import { ActivityTimeline } from "@/components/cyber/activity-timeline";
 import { StatsHud } from "@/components/cyber/stats-hud";
 import { TopBar } from "@/components/cyber/top-bar";
 import { useCyberStore } from "@/store/cyberStore";
+import { ATTACK_TYPES, SEVERITIES } from "@/lib/constants";
 
 const ping =
   "data:audio/wav;base64,UklGRjQAAABXQVZFZm10IBAAAAABAAEAgLsAAAB3AQACABAAZGF0YRAAAAAA/////wAAAP///wAAAP///w==";
@@ -37,10 +38,14 @@ export const CyberDashboard = () => {
   }, [impacts, soundEnabled]);
 
   const events = useCyberStore((s) => s.events);
+  const filters = useCyberStore((s) => s.filters);
   const total = useCyberStore((s) => s.totalToday);
   const rate = useCyberStore((s) => s.attacksPerSecond);
   const countries = new Set(events.flatMap((e) => [e.source.code, e.target.code])).size;
   const critical = events.filter((e) => e.severity === "Critical").length;
+  const activeFilters = Number(filters.types.length !== ATTACK_TYPES.length)
+    + Number(filters.severities.length !== SEVERITIES.length)
+    + Number(filters.country !== null);
   const metrics = [
     { label: "Events today", value: total.toLocaleString(), icon: Layers3 },
     { label: "Events / second", value: rate.toFixed(1), icon: Activity },
@@ -51,32 +56,39 @@ export const CyberDashboard = () => {
   return (
     <div id="dashboard" className="console-shell">
       <TopBar />
-      <main className="console-body">
+      <main className="console-body" aria-labelledby="dashboard-title">
         <div className="console-title">
-          <h1>Threat <em>monitor</em></h1>
-          <p>Global attack telemetry</p>
+          <h1 id="dashboard-title">Threat <em>monitor</em></h1>
+          <p>Explore global attack activity and recent events.</p>
         </div>
         <div className="metric-grid">
           {metrics.map(({ label, value, icon: Icon }) => (
-            <div key={label} className="metric"><Icon size={18} /><span>{label}</span><strong>{value}</strong></div>
+            <article key={label} className="metric"><Icon size={18} aria-hidden="true" /><span>{label}</span><strong>{value}</strong></article>
           ))}
         </div>
         <details className="console-controls">
-          <summary><SlidersHorizontal size={16} /> Stream controls &amp; filters</summary>
+          <summary>
+            <SlidersHorizontal size={16} aria-hidden="true" />
+            <span>Stream controls &amp; filters</span>
+            <span className="controls-hint">Pause updates, change the map, or narrow events</span>
+            <span className="active-filter-count" aria-live="polite">
+              {activeFilters === 0 ? "All events" : `${activeFilters} filter${activeFilters === 1 ? "" : "s"} active`}
+            </span>
+          </summary>
           <ControlsBar />
         </details>
         <div className="monitor-grid">
-          <section id="map" className="monitor-panel">
-            <h2><Globe2 size={18} />Live cyber attack map</h2>
+          <section id="map" className="monitor-panel" aria-labelledby="map-title">
+            <h2 id="map-title"><Globe2 size={18} />Live cyber attack map</h2>
             <div className="map-surface"><MapStage /></div>
             <CountryProfile />
           </section>
-          <section id="feed" className="monitor-panel"><LiveFeed /></section>
+          <section id="feed" className="monitor-panel" aria-label="Recent attack events"><LiveFeed /></section>
         </div>
         <BottomTicker />
         <div className="brief-grid"><AttackBrief /><IncidentNews /></div>
         <ActivityTimeline />
-        <section id="analytics"><h2>Threat analytics</h2><StatsHud /></section>
+        <section id="analytics" aria-labelledby="analytics-title"><h2 id="analytics-title">Threat analytics</h2><StatsHud /></section>
       </main>
     </div>
   );
