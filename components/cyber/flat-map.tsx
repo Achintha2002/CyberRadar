@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ComposableMap, Geographies, Geography, Line, Marker } from "react-simple-maps";
 import { Globe2 } from "lucide-react";
 import type { ArcDatum, ImpactDatum } from "@/store/cyberStore";
+import { useCyberStore } from "@/store/cyberStore";
 import { ATTACK_TYPE_COLORS } from "@/lib/constants";
 
 type FlatMapProps = {
@@ -21,6 +22,7 @@ export const FlatMap = ({
   highlightedEventId,
   onCountrySelect,
 }: FlatMapProps) => {
+  const selected = useCyberStore((s) => s.selectedCountry);
   const [hoveredCountry, setHoveredCountry] = useState<string | null>(null);
 
   return (
@@ -32,7 +34,7 @@ export const FlatMap = ({
           <span>EQUAL EARTH</span>
         </div>
 
-        {hoveredCountry && (
+        {!selected && hoveredCountry && (
           <div className="cyber-glass rounded-full border-cyan-300/40 px-3.5 py-1.5 font-mono text-xs font-medium text-white shadow-[0_0_20px_rgba(0,240,255,0.25)]">
             {hoveredCountry}
           </div>
@@ -78,6 +80,13 @@ export const FlatMap = ({
               return (
                 <Geography
                   key={geo.rsmKey}
+                  aria-label={country ?? undefined}
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={selected === country}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onCountrySelect(country); }
+                  }}
                   geography={geo}
                   onMouseEnter={() => setHoveredCountry(country)}
                   onMouseLeave={() =>
@@ -87,7 +96,7 @@ export const FlatMap = ({
                     onCountrySelect(country);
                   }}
                   style={{
-                    fill: isHovered
+                    fill: selected === country ? "#378a7c" : isHovered
                       ? "rgba(0, 240, 255, 0.22)"
                       : "url(#country-dots)",
                     stroke: isHovered
@@ -111,6 +120,7 @@ export const FlatMap = ({
           return (
             <Line
               key={arc.id}
+              pointerEvents="none"
               from={[arc.startLng, arc.startLat]}
               to={[arc.endLng, arc.endLat]}
               stroke={color}
@@ -126,7 +136,7 @@ export const FlatMap = ({
           const isHighlighted = impact.id === highlightedEventId;
 
           return (
-            <Marker key={impact.id} coordinates={[impact.lng, impact.lat]}>
+            <Marker pointerEvents="none" key={impact.id} coordinates={[impact.lng, impact.lat]}>
               <circle
                 r={isHighlighted ? 6.5 : 4.4}
                 fill="none"

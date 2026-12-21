@@ -27,6 +27,7 @@ export const MapStage = () => {
   const events = useCyberStore((state) => state.events);
   const filters = useCyberStore((state) => state.filters);
   const highlightedEventId = useCyberStore((state) => state.highlightedEventId);
+  const selected = useCyberStore((s) => s.selectedCountry);
   const setSelectedCountry = useCyberStore((state) => state.setSelectedCountry);
 
   const filteredIds = useMemo(
@@ -45,6 +46,10 @@ export const MapStage = () => {
 
   return (
     <div className="relative h-full w-full">
+      {selected && <div className="map-selection">
+        <span>Selected country</span><strong>{selected}</strong>
+        <button aria-label="Clear selected country" onClick={() => setSelectedCountry(null)}>×</button>
+      </div>}
       <MapView
         arcs={filteredArcs}
         impacts={filteredImpacts}

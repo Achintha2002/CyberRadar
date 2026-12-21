@@ -41,3 +41,29 @@ test("inspect an event and explore activity on mobile", async ({ page }) => {
   await expect(minute).toHaveAttribute("aria-pressed", "true");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
+
+test("map selection resolves country aliases and explains historical gaps", async ({ page }) => {
+  const now = Date.now();
+  const events = Array.from({ length: 5 }, (_, i) => ({
+    id: String(i), timestamp: new Date(now - i * 2000).toISOString(),
+    source: { code: "US", country: "United States", city: i ? "Washington, D.C." : undefined, lat: 38.9, lng: -77 },
+    target: { code: "DE", country: "Germany", lat: 52.5, lng: 13.4 },
+    type: "Phishing", severity: "High", protocol: "HTTPS", port: 443,
+    scenarioObjective: i ? "Credential theft" : undefined,
+  }));
+  await page.route("**/api/history?*", route => route.fulfill({ json: { events, totalToday: 5 } }));
+  await page.route("**/api/stream?*", route => route.abort());
+  await page.goto("/");
+  const us = page.getByRole("button", { name: "United States of America", exact: true });
+  await us.focus();
+  await page.keyboard.press("Enter");
+  const profile = page.getByRole("region", { name: "Selected country activity" });
+  await expect(profile.getByText("5 outbound")).toBeVisible();
+  for (const label of ["Washington, D.C.", "City unreported", "Germany", "Phishing", "No motive recorded", "Credential theft"]) {
+    await expect(profile.getByText(label, { exact: true })).toBeVisible();
+  }
+  await expect(profile.getByText(/4 recent gaps \(2.0 s\)/)).toBeVisible();
+  await expect(page.locator(".map-selection strong")).toHaveText("United States of America");
+  await page.getByRole("button", { name: "Clear selected country" }).click();
+  await expect(profile).toHaveCount(0);
+});

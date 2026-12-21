@@ -53,7 +53,18 @@ export const severityBreakdown = (events: AttackEvent[]) => {
   return SEVERITIES.map((severity) => ({ name: severity, value: counts[severity] }));
 };
 
-export const countryDetails = (events: AttackEvent[], code: string) => {
+export function canonicalCountry(name: string) {
+  return name === "United States of America" ? "United States" : name;
+}
+
+function rankedCounts(values: string[]) {
+  const counts = new Map<string, number>();
+  for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
+  return [...counts].sort(([a, x], [b, y]) => y - x || a.localeCompare(b));
+}
+
+export const countryDetails = (events: AttackEvent[], country: string) => {
+  const code = canonicalCountry(country);
   const inbound = events.filter((event) => event.target.code === code || event.target.country === code);
   const outbound = events.filter((event) => event.source.code === code || event.source.country === code);
 
@@ -78,7 +89,18 @@ export const countryDetails = (events: AttackEvent[], code: string) => {
     return { slot, value };
   });
 
+  const times = outbound.map((e) => Date.parse(e.timestamp)).filter(Number.isFinite).sort((a, b) => a - b);
+  const gaps = times.slice(1).map((time, i) => time - times[i]).sort((a, b) => a - b);
+  const middle = Math.floor(gaps.length / 2);
+  const medianGap = gaps.length >= 4 ? (gaps[middle] + gaps[Math.floor((gaps.length - 1) / 2)]) / 2 : null;
   return {
+    cities: rankedCounts(outbound.map((e) => e.source.city ?? "City unreported")),
+    targets: rankedCounts(outbound.map((e) => e.target.country)),
+    types: rankedCounts(outbound.map((e) => e.type)),
+    objectives: rankedCounts(outbound.map((e) => e.scenarioObjective ?? "No motive recorded")),
+    nextAt: medianGap === null ? null : times[times.length - 1] + medianGap,
+    medianGap,
+    samples: gaps.length,
     inbound: inbound.length,
     outbound: outbound.length,
     total: inbound.length + outbound.length,

@@ -4,6 +4,7 @@ export type AttackType = (typeof ATTACK_TYPES)[number];
 export type Severity = (typeof SEVERITIES)[number];
 
 export type AttackEndpoint = {
+  city?: string;
   country: string;
   code: string;
   lat: number;
@@ -11,6 +12,7 @@ export type AttackEndpoint = {
 };
 
 export type AttackEvent = {
+  scenarioObjective?: string;
   id: string;
   timestamp: string;
   type: AttackType;
@@ -127,6 +129,17 @@ const byCountryCode = (code?: string) => {
   return COUNTRY_SEEDS.find((country) => country.code.toUpperCase() === code.toUpperCase()) ?? null;
 };
 
+const scenarioObjectives: Record<AttackType, string> = {
+  DDoS: "Service disruption",
+  Malware: "Unauthorized execution",
+  Phishing: "Credential theft",
+  Ransomware: "Financial extortion",
+  "Brute Force": "Unauthorized account access",
+  "SQL Injection": "Unauthorized data access",
+  "Port Scan": "Service discovery",
+  "Zero-Day": "Unauthorized system access",
+};
+
 class SimulatedAttackDataSource implements AttackDataSource {
   readonly name = "simulator" as const;
   readonly simulated = true;
@@ -163,11 +176,13 @@ class SimulatedAttackDataSource implements AttackDataSource {
       timestamp: new Date().toISOString(),
       type,
       severity,
+      scenarioObjective: scenarioObjectives[type],
       source: {
+        city: sourceSeed.city,
         country: sourceSeed.country,
         code: sourceSeed.code,
-        lat: jitter(sourceSeed.lat),
-        lng: jitter(sourceSeed.lng),
+        lat: jitter(sourceSeed.lat, 0.02),
+        lng: jitter(sourceSeed.lng, 0.02),
       },
       target: {
         country: targetSeed.country,

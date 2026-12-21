@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useAttackStream } from "@/hooks/useAttackStream";
 import { BottomTicker } from "@/components/cyber/bottom-ticker";
-import { CountryDetailsDrawer } from "@/components/cyber/country-details-drawer";
+import { CountryProfile } from "@/components/cyber/country-profile";
 import { LiveFeed } from "@/components/cyber/live-feed";
 import { MapStage } from "@/components/cyber/map-stage";
 import { ControlsBar } from "@/components/cyber/controls-bar";
@@ -69,6 +69,7 @@ export const CyberDashboard = () => {
           <section id="map" className="monitor-panel">
             <h2><Globe2 size={18} />Live cyber attack map</h2>
             <div className="map-surface"><MapStage /></div>
+            <CountryProfile />
           </section>
           <section id="feed" className="monitor-panel"><LiveFeed /></section>
         </div>
@@ -77,7 +78,6 @@ export const CyberDashboard = () => {
         <ActivityTimeline />
         <section id="analytics"><h2>Threat analytics</h2><StatsHud /></section>
       </main>
-      <CountryDetailsDrawer />
     </div>
   );
 };

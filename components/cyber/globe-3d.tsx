@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { feature } from "topojson-client";
 import type { GlobeMethods } from "react-globe.gl";
 import type { ArcDatum, ImpactDatum } from "@/store/cyberStore";
+import { useCyberStore } from "@/store/cyberStore";
 import { ATTACK_TYPE_COLORS } from "@/lib/constants";
 
 const Globe = dynamic(() => import("react-globe.gl"), { ssr: false });
@@ -25,6 +26,7 @@ type CountryFeature = {
 };
 
 export const Globe3D = ({ arcs, impacts, highlightedEventId, onCountrySelect }: Globe3DProps) => {
+  const selected = useCyberStore((s) => s.selectedCountry);
   const globeRef = useRef<GlobeMethods | undefined>(undefined);
   const container = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 600, height: 400 });
@@ -74,7 +76,7 @@ export const Globe3D = ({ arcs, impacts, highlightedEventId, onCountrySelect }: 
         atmosphereColor="#00f0ff"
         polygonsData={countries}
         polygonAltitude={0.006}
-        polygonCapColor={() => "#195961"}
+        polygonCapColor={(item: CountryFeature) => item.properties?.name === selected ? "#378a7c" : "#195961"}
         polygonStrokeColor={() => "rgba(0,240,255,0.45)"}
         polygonSideColor={() => "rgba(0,0,0,0.25)"}
         onPolygonClick={(featureItem: CountryFeature) => {
