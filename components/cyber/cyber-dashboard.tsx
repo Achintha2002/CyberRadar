@@ -6,7 +6,8 @@ import { BottomTicker } from "@/components/cyber/bottom-ticker";
 import { CountryDetailsDrawer } from "@/components/cyber/country-details-drawer";
 import { LiveFeed } from "@/components/cyber/live-feed";
 import { MapStage } from "@/components/cyber/map-stage";
-import { MobileSheet } from "@/components/cyber/mobile-sheet";
+import { ControlsBar } from "@/components/cyber/controls-bar";
+import { Activity, Crosshair, Globe2, Layers3, SlidersHorizontal } from "lucide-react";
 import { StatsHud } from "@/components/cyber/stats-hud";
 import { TopBar } from "@/components/cyber/top-bar";
 import { useCyberStore } from "@/store/cyberStore";
@@ -32,85 +33,46 @@ export const CyberDashboard = () => {
     void audioRef.current.play().catch(() => undefined);
   }, [impacts, soundEnabled]);
 
+  const events = useCyberStore((s) => s.events);
+  const total = useCyberStore((s) => s.totalToday);
+  const rate = useCyberStore((s) => s.attacksPerSecond);
+  const countries = new Set(events.flatMap((e) => [e.source.code, e.target.code])).size;
+  const critical = events.filter((e) => e.severity === "Critical").length;
+  const metrics = [
+    { label: "Events today", value: total.toLocaleString(), icon: Layers3 },
+    { label: "Events / second", value: rate.toFixed(1), icon: Activity },
+    { label: "Recent countries", value: countries, icon: Globe2 },
+    { label: "Recent critical", value: critical, icon: Crosshair },
+  ];
+
   return (
-    <section
-      id="dashboard"
-      className="relative isolate min-h-screen px-3 pb-8 pt-2 sm:px-6 lg:px-8"
-    >
-      {/* Ambient Radial Lighting */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_12%_25%,rgba(0,240,255,0.13),transparent_38%),radial-gradient(circle_at_88%_30%,rgba(255,46,154,0.11),transparent_36%),radial-gradient(circle_at_50%_90%,rgba(16,185,129,0.06),transparent_42%)]"
-      />
-
-      <div className="mx-auto max-w-[1680px]">
-        <TopBar />
-
-        {/* Simulation Notice & Mobile Drawer Trigger */}
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex items-center gap-2.5 rounded-full border border-amber-400/20 bg-amber-500/[0.07] px-3.5 py-1.5 text-xs text-amber-200/90 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] backdrop-blur-md">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-400" />
-            </span>
-            <span className="font-mono tracking-wide">
-              SIMULATION TELEMETRY · Educational &amp; SOC monitoring demo feed
-            </span>
-          </div>
-
-          <div className="ml-auto xl:hidden">
-            <MobileSheet />
-          </div>
+    <div id="dashboard" className="console-shell">
+      <TopBar />
+      <main className="console-body">
+        <div className="console-title">
+          <h1>Threat <em>monitor</em></h1>
+          <p>Global attack telemetry</p>
         </div>
-
-        {/* Main 3-Column Tactical Bento Grid */}
-        <div className="grid items-start gap-5 xl:grid-cols-[330px_minmax(0,1fr)_370px]">
-          <aside className="hidden xl:sticky xl:top-4 xl:block">
-            <StatsHud />
-          </aside>
-
-          <main className="cyber-glass group relative overflow-hidden rounded-3xl p-1.5 sm:p-2">
-            {/* Subtle Top Cyan Edge Accent */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/60 to-transparent"
-            />
-
-            {/* Tactical Corner Reticles */}
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute left-3.5 top-3.5 z-20 h-3.5 w-3.5 rounded-tl-md border-l-2 border-t-2 border-cyan-400/50"
-            />
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute right-3.5 top-3.5 z-20 h-3.5 w-3.5 rounded-tr-md border-r-2 border-t-2 border-cyan-400/50"
-            />
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute bottom-3.5 left-3.5 z-20 h-3.5 w-3.5 rounded-bl-md border-b-2 border-l-2 border-cyan-400/50"
-            />
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute bottom-3.5 right-3.5 z-20 h-3.5 w-3.5 rounded-br-md border-b-2 border-r-2 border-cyan-400/50"
-            />
-
-            <div className="relative h-[44rem] overflow-hidden rounded-[1.25rem] border border-white/[0.07] bg-[#03060d]/90 shadow-inner md:h-[54rem]">
-              <MapStage />
-            </div>
-          </main>
-
-          <aside className="hidden xl:sticky xl:top-4 xl:block">
-            <LiveFeed />
-          </aside>
+        <div className="metric-grid">
+          {metrics.map(({ label, value, icon: Icon }) => (
+            <div key={label} className="metric"><Icon size={18} /><span>{label}</span><strong>{value}</strong></div>
+          ))}
         </div>
-
-        {/* Bottom Live Ticker Strip */}
-        <div className="cyber-glass mt-5 overflow-hidden rounded-2xl">
-          <BottomTicker />
+        <details className="console-controls">
+          <summary><SlidersHorizontal size={16} /> Stream controls &amp; filters</summary>
+          <ControlsBar />
+        </details>
+        <div className="monitor-grid">
+          <section id="map" className="monitor-panel">
+            <h2><Globe2 size={18} />Live cyber attack map</h2>
+            <div className="map-surface"><MapStage /></div>
+          </section>
+          <section id="feed" className="monitor-panel"><LiveFeed /></section>
         </div>
-      </div>
-
+        <BottomTicker />
+        <section id="analytics"><h2>Threat analytics</h2><StatsHud /></section>
+      </main>
       <CountryDetailsDrawer />
-    </section>
+    </div>
   );
 };

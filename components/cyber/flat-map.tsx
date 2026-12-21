@@ -13,7 +13,7 @@ type FlatMapProps = {
   onCountrySelect: (country: string | null) => void;
 };
 
-const geographyUrl = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json";
+const geographyUrl = "/countries-110m.json";
 
 export const FlatMap = ({
   arcs,
@@ -29,7 +29,7 @@ export const FlatMap = ({
       <div className="pointer-events-none absolute left-4 top-4 z-10 flex flex-wrap items-center gap-2">
         <div className="cyber-glass inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-wider text-cyan-200">
           <Globe2 className="h-3.5 w-3.5 text-cyan-300" />
-          <span>GLOBAL EQUAL-EARTH MAP · ALL REGIONS</span>
+          <span>EQUAL EARTH</span>
         </div>
 
         {hoveredCountry && (
@@ -55,11 +55,19 @@ export const FlatMap = ({
       </div>
 
       <ComposableMap
+        width={800}
+        height={425}
         projection="geoEqualEarth"
-        projectionConfig={{ scale: 152, center: [10, 12] }}
+        projectionConfig={{ scale: 142, center: [10, 12] }}
         className="h-full w-full"
         style={{ width: "100%", height: "100%", background: "transparent" }}
       >
+        <defs>
+          <pattern id="country-dots" width="3.3" height="3.3" patternUnits="userSpaceOnUse">
+            <rect width="3.3" height="3.3" fill="#133842" />
+            <circle cx="1.6" cy="1.6" r="0.72" fill="#499399" />
+          </pattern>
+        </defs>
         <Geographies geography={geographyUrl}>
           {({ geographies }) =>
             geographies.map((geo) => {
@@ -81,7 +89,7 @@ export const FlatMap = ({
                   style={{
                     fill: isHovered
                       ? "rgba(0, 240, 255, 0.22)"
-                      : "rgba(15, 23, 42, 0.88)",
+                      : "url(#country-dots)",
                     stroke: isHovered
                       ? "rgba(103, 232, 249, 0.92)"
                       : "rgba(0, 240, 255, 0.34)",

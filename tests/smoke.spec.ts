@@ -1,10 +1,13 @@
 import { test, expect } from "@playwright/test";
 
-test("homepage renders hero and dashboard entry", async ({ page }) => {
+test("homepage opens directly into the threat monitor", async ({ page }) => {
   await page.goto("/");
 
   await expect(page.getByRole("heading", { name: /Live Cyber Attack Map/i })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Enter Live Dashboard/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Threat monitor" })).toBeVisible();
+  await page.getByText("Stream controls & filters").click();
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Resume" })).toBeVisible();
   await expect(page.getByText(/Simulated data/i)).toBeVisible();
 });
 

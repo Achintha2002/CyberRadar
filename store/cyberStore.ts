@@ -91,7 +91,7 @@ export const useCyberStore = create<CyberState>((set) => ({
   highlightedEventId: null,
   paused: false,
   speed: 1,
-  viewMode: "globe",
+  viewMode: "flat",
   soundEnabled: false,
   isFullscreen: false,
   filters: {

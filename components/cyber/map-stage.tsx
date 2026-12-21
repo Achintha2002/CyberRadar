@@ -17,7 +17,11 @@ const FlatMap = dynamic(
   }
 );
 
+const Globe = dynamic(() => import("./globe-3d").then((mod) => mod.Globe3D), { ssr: false });
+
 export const MapStage = () => {
+  const viewMode = useCyberStore((s) => s.viewMode);
+  const MapView = viewMode === "globe" ? Globe : FlatMap;
   const arcs = useCyberStore((state) => state.arcs);
   const impacts = useCyberStore((state) => state.impacts);
   const events = useCyberStore((state) => state.events);
@@ -41,7 +45,7 @@ export const MapStage = () => {
 
   return (
     <div className="relative h-full w-full">
-      <FlatMap
+      <MapView
         arcs={filteredArcs}
         impacts={filteredImpacts}
         highlightedEventId={highlightedEventId}

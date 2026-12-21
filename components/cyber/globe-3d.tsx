@@ -26,11 +26,19 @@ type CountryFeature = {
 
 export const Globe3D = ({ arcs, impacts, highlightedEventId, onCountrySelect }: Globe3DProps) => {
   const globeRef = useRef<GlobeMethods | undefined>(undefined);
+  const container = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ width: 600, height: 400 });
+  useEffect(() => {
+    if (!container.current) return;
+    const observer = new ResizeObserver(([entry]) => setSize({ width: entry.contentRect.width, height: entry.contentRect.height }));
+    observer.observe(container.current);
+    return () => observer.disconnect();
+  }, []);
   const [countries, setCountries] = useState<CountryFeature[]>([]);
 
   useEffect(() => {
     const loadCountries = async () => {
-      const world = await fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json").then((response) =>
+      const world = await fetch("/countries-110m.json").then((response) =>
         response.json(),
       );
       const polygons = (feature(world, world.objects.countries) as unknown as { features: CountryFeature[] }).features;
@@ -55,20 +63,18 @@ export const Globe3D = ({ arcs, impacts, highlightedEventId, onCountrySelect }: 
   const ringData = useMemo(() => impacts.filter((impact) => Date.now() - impact.at < 2200), [impacts]);
 
   return (
-    <div className="relative h-full w-full">
+    <div ref={container} className="relative h-full w-full">
       <Globe
         ref={globeRef}
-        width={1200}
-        height={740}
+        width={size.width}
+        height={size.height}
         backgroundColor="rgba(0,0,0,0)"
-        globeImageUrl="//unpkg.com/three-globe/example/img/earth-night.jpg"
-        bumpImageUrl="//unpkg.com/three-globe/example/img/earth-topology.png"
         showAtmosphere
         atmosphereAltitude={0.2}
         atmosphereColor="#00f0ff"
         polygonsData={countries}
         polygonAltitude={0.006}
-        polygonCapColor={() => "rgba(255,255,255,0.02)"}
+        polygonCapColor={() => "#195961"}
         polygonStrokeColor={() => "rgba(0,240,255,0.45)"}
         polygonSideColor={() => "rgba(0,0,0,0.25)"}
         onPolygonClick={(featureItem: CountryFeature) => {

@@ -10,9 +10,6 @@ import { useCyberStore } from "@/store/cyberStore";
 export const StatsHud = () => {
   const events = useCyberStore((state) => state.events);
   const filters = useCyberStore((state) => state.filters);
-  const attacksPerSecond = useCyberStore((state) => state.attacksPerSecond);
-  const totalToday = useCyberStore((state) => state.totalToday);
-
   const filtered = useMemo(() => filterEvents(events, filters), [events, filters]);
   const sourceTop = useMemo(() => topAttackSources(filtered), [filtered]);
   const targetTop = useMemo(() => topAttackTargets(filtered), [filtered]);
@@ -20,18 +17,7 @@ export const StatsHud = () => {
   const severitySplit = useMemo(() => severityBreakdown(filtered), [filtered]);
 
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3">
-        <GlassPanel className="p-4">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-slate-400">Attacks / sec</p>
-          <p className="mt-2 text-3xl font-bold text-cyan-300">{attacksPerSecond.toFixed(1)}</p>
-        </GlassPanel>
-        <GlassPanel className="p-4">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-slate-400">Total Today</p>
-          <p className="mt-2 text-3xl font-bold text-fuchsia-300">{totalToday.toLocaleString()}</p>
-        </GlassPanel>
-      </div>
-
+    <div className="analytics-grid">
       <GlassPanel className="p-4">
         <p className="mb-3 text-xs uppercase tracking-[0.2em] text-slate-300">Top Attack Sources</p>
         <div className="h-44">
