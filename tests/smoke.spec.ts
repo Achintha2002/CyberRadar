@@ -5,7 +5,14 @@ test("homepage opens directly into the threat monitor", async ({ page }) => {
 
   await expect(page.getByRole("heading", { name: /Live Cyber Attack Map/i })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Threat monitor" })).toBeVisible();
+  await expect(page.getByText("All events", { exact: true })).toBeVisible();
   await page.getByText("Stream controls & filters").click();
+  await expect(page.getByRole("group", { name: "Playback speed" })).toBeVisible();
+  await page.getByRole("combobox", { name: "Filter by attack type" }).click();
+  await page.getByRole("option", { name: "Phishing" }).click();
+  await expect(page.getByText("1 filter active", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Clear filters (1 active)" }).click();
+  await expect(page.getByText("All events", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Pause", exact: true }).click();
   await expect(page.getByRole("button", { name: "Resume" })).toBeVisible();
   await expect(page.getByText(/Simulated data/i)).toBeVisible();
@@ -40,6 +47,10 @@ test("inspect an event and explore activity on mobile", async ({ page }) => {
   await minute.click();
   await expect(minute).toHaveAttribute("aria-pressed", "true");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await page.getByRole("link", { name: "Analytics", exact: true }).click();
+  await expect.poll(() =>
+    page.locator(".console-header").evaluate((header) => Math.round(header.getBoundingClientRect().top))
+  ).toBe(0);
 });
 
 test("map selection resolves country aliases and explains historical gaps", async ({ page }) => {
