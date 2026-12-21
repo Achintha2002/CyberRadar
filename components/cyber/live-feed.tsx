@@ -1,9 +1,11 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Radio, ArrowRight } from "lucide-react";
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import type { AttackEvent } from "@/lib/dataSource";
+import { Radio, ArrowRight, Search } from "lucide-react";
 import { ATTACK_TYPE_COLORS, SEVERITY_COLORS } from "@/lib/constants";
 import { filterEvents } from "@/lib/analytics";
 import { useCyberStore } from "@/store/cyberStore";
@@ -22,11 +24,22 @@ export const LiveFeed = () => {
   const highlightedEventId = useCyberStore((state) => state.highlightedEventId);
   const setHighlightedEvent = useCyberStore((state) => state.setHighlightedEvent);
 
-  const rows = useMemo(() => filterEvents(events, filters).slice(0, 60), [events, filters]);
+  const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState<AttackEvent | null>(null);
+  const rows = useMemo(() => {
+    const search = query.trim().toLowerCase();
+    return filterEvents(events, filters).filter((event) =>
+      [event.source.country, event.target.country, event.source.code, event.target.code,
+        event.type, event.protocol, event.port, event.severity].join(" ").toLowerCase().includes(search)
+    ).slice(0, 60);
+  }, [events, filters, query]);
 
   return (
     <div>
       <h2><Radio size={18} />Event feed</h2>
+      <label className="feed-search"><Search size={14} />
+        <input type="search" aria-label="Search event feed" placeholder="Search country, type, port…" value={query} onChange={(e) => setQuery(e.target.value)} />
+      </label>
       <ScrollArea className="feed-scroll px-4">
         {rows.length === 0 && <p className="py-6 text-sm text-slate-400">Waiting for matching events…</p>}
         <AnimatePresence initial={false}>
@@ -37,7 +50,8 @@ export const LiveFeed = () => {
               onMouseLeave={() => setHighlightedEvent(null)}
               onFocus={() => setHighlightedEvent(event.id)}
               onBlur={() => setHighlightedEvent(null)}
-              onClick={() => setHighlightedEvent(event.id)}
+              onClick={() => setSelected(event)}
+              aria-haspopup="dialog"
               className="event-row"
               data-highlighted={highlightedEventId === event.id}
               initial={{ opacity: 0, x: 25 }}
@@ -53,6 +67,21 @@ export const LiveFeed = () => {
           ))}
         </AnimatePresence>
       </ScrollArea>
+      <Sheet open={selected !== null} onOpenChange={(open) => { if (!open) setSelected(null); }}>
+        {selected && <SheetContent className="event-detail">
+          <SheetTitle>Event details</SheetTitle>
+          <SheetDescription>{selected.type} · {selected.severity} severity</SheetDescription>
+          <div className="detail-route">
+            <span>{selected.source.code}</span><ArrowRight aria-hidden="true" /><span>{selected.target.code}</span>
+          </div>
+          <dl>{[
+            ["Source", selected.source.country], ["Destination", selected.target.country],
+            ["Protocol", selected.protocol], ["Port", selected.port],
+            ["Observed (UTC)", new Date(selected.timestamp).toISOString().replace("T", " ").replace("Z", "")],
+            ["Event ID", selected.id],
+          ].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+        </SheetContent>}
+      </Sheet>
     </div>
   );
 };

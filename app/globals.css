@@ -272,3 +272,30 @@
   .analytics-grid { grid-template-columns: 1fr; }
   .map-surface { height: clamp(270px,72vw,360px); }
 }
+
+.feed-search { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px; color: #a1bab9; border-bottom: 1px solid var(--edge); }
+.feed-search input { flex: 1; min-width: 0; font-size: 12px; background: transparent; }
+.feed-search + .feed-scroll { height: calc(clamp(350px,32vw,520px) - 40px); }
+.timeline { margin-top: 18px; }
+.timeline header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-right: 16px; border-bottom: 1px solid var(--edge); }
+.timeline h2 { border: 0; }
+.range-switch { display: flex; gap: 2px; padding: 3px; background: #081113; border: 1px solid var(--edge); border-radius: 7px; }
+.range-switch button { padding: 3px 9px; border-radius: 4px; font: 11px var(--font-jetbrains-mono), monospace; cursor: pointer; color: #a7baba; }
+.range-switch button[aria-pressed="true"] { background: #243e39; color: var(--mint); }
+.timeline-content { display: grid; grid-template-columns: 150px minmax(0,1fr); gap: 18px; padding: 18px; }
+.timeline-summary { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; color: #b0bfbd; font-size: 12px; }
+.timeline-summary strong { font-size: 36px; color: #eff6f4; line-height: 1.1; }
+.timeline-summary small { color: #ff8a9a; font-family: var(--font-jetbrains-mono), monospace; }
+.timeline-chart { height: 125px; min-width: 0; align-content: center; color: #a7baba; font-size: 13px; }
+.timeline footer { padding: 0 18px 14px; font: 10px var(--font-jetbrains-mono), monospace; color: #a7baba; }
+.event-detail { padding: 28px 22px; background: #101b1e; }
+.event-detail dl div { padding: 12px 0; border-bottom: 1px solid #294145; }
+.event-detail dt { color: #9bb0b2; font-size: 12px; }
+.event-detail dd { margin-top: 3px; overflow-wrap: anywhere; font-family: var(--font-jetbrains-mono), monospace; }
+.detail-route { display: flex; align-items: center; gap: 18px; padding: 18px; background: #172e2d; color: #80f2c9; border-radius: 8px; font-size: 28px; }
+@media (max-width: 620px) {
+  .timeline-content { grid-template-columns: minmax(0,1fr); }
+  .timeline-summary { flex-direction: row; align-items: baseline; gap: 8px; }
+  .range-switch button { padding-inline: 6px; }
+  .timeline h2 { padding-left: 12px; }
+}
