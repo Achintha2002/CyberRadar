@@ -22,6 +22,9 @@ export const ControlsBar = () => {
   const setFilterSeverities = useCyberStore((state) => state.setFilterSeverities);
   const setFilterCountry = useCyberStore((state) => state.setFilterCountry);
   const resetFilters = useCyberStore((state) => state.resetFilters);
+  const activeFilters = Number(filters.types.length !== ATTACK_TYPES.length)
+    + Number(filters.severities.length !== SEVERITIES.length)
+    + Number(filters.country !== null);
 
   const toggleFullscreen = async () => {
     if (!document.fullscreenElement) {
@@ -39,6 +42,7 @@ export const ControlsBar = () => {
         size="sm"
         className="border-white/20 bg-white/5 text-slate-200 hover:bg-white/10"
         onClick={() => setPaused(!paused)}
+        aria-pressed={paused}
       >
         {paused ? <Play className="mr-1 h-3.5 w-3.5" /> : <Pause className="mr-1 h-3.5 w-3.5" />}
         {paused ? "Resume" : "Pause"}
@@ -49,21 +53,25 @@ export const ControlsBar = () => {
         size="sm"
         className="border-white/20"
         onClick={() => setViewMode("globe")}
+        aria-pressed={viewMode === "globe"}
       >
-        <Globe className="mr-1 h-3.5 w-3.5" />3D
+        <Globe className="mr-1 h-3.5 w-3.5" />3D globe
       </Button>
       <Button
         variant={viewMode === "flat" ? "default" : "outline"}
         size="sm"
         className="border-white/20"
         onClick={() => setViewMode("flat")}
+        aria-pressed={viewMode === "flat"}
       >
-        <Map className="mr-1 h-3.5 w-3.5" />2D
+        <Map className="mr-1 h-3.5 w-3.5" />2D map
       </Button>
 
       <div className="flex w-36 items-center gap-2 rounded-md border border-white/15 bg-white/5 px-2 py-1 text-xs text-slate-300">
         <span>Speed</span>
         <Slider
+          id="playback-speed"
+          aria-label="Playback speed"
           value={[speed]}
           min={0.5}
           max={2.5}
@@ -75,6 +83,7 @@ export const ControlsBar = () => {
             }
           }}
         />
+        <output className="tabular-nums-hud" aria-live="polite">{speed.toFixed(1)}×</output>
       </div>
 
       <Select
@@ -119,16 +128,17 @@ export const ControlsBar = () => {
         </SelectContent>
       </Select>
 
-      <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-300" onClick={resetFilters} aria-label="Reset filters">
-        <RotateCw className="h-4 w-4" />
+      <Button variant="ghost" size="sm" className="h-8 gap-1 text-slate-300" onClick={resetFilters} aria-label={`Clear filters (${activeFilters} active)`}>
+        <RotateCw className="h-4 w-4" />Clear filters
       </Button>
 
       <div className="flex items-center gap-2 rounded-md border border-white/15 bg-white/5 px-2 py-1 text-xs text-slate-300">
         {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+        <span>Sound</span>
         <Switch checked={soundEnabled} onCheckedChange={setSoundEnabled} aria-label="Toggle sound effects" />
       </div>
 
-      <Button variant="outline" size="icon" className="h-8 w-8 border-white/20 bg-white/5" onClick={toggleFullscreen} aria-label="Toggle fullscreen">
+      <Button variant="outline" size="icon" className="h-8 w-8 border-white/20 bg-white/5" onClick={toggleFullscreen} aria-label="Toggle fullscreen" title="Toggle fullscreen">
         <Maximize className="h-4 w-4" />
       </Button>
     </div>
