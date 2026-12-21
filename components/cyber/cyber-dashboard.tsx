@@ -8,6 +8,8 @@ import { LiveFeed } from "@/components/cyber/live-feed";
 import { MapStage } from "@/components/cyber/map-stage";
 import { ControlsBar } from "@/components/cyber/controls-bar";
 import { Activity, Crosshair, Globe2, Layers3, SlidersHorizontal } from "lucide-react";
+import { AttackBrief } from "./attack-brief";
+import { IncidentNews } from "./incident-news";
 import { ActivityTimeline } from "@/components/cyber/activity-timeline";
 import { StatsHud } from "@/components/cyber/stats-hud";
 import { TopBar } from "@/components/cyber/top-bar";
@@ -71,6 +73,7 @@ export const CyberDashboard = () => {
           <section id="feed" className="monitor-panel"><LiveFeed /></section>
         </div>
         <BottomTicker />
+        <div className="brief-grid"><AttackBrief /><IncidentNews /></div>
         <ActivityTimeline />
         <section id="analytics"><h2>Threat analytics</h2><StatsHud /></section>
       </main>

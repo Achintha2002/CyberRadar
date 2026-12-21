@@ -299,3 +299,22 @@
   .range-switch button { padding-inline: 6px; }
   .timeline h2 { padding-left: 12px; }
 }
+
+.brief-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 14px; margin-top: 18px; }
+.brief-body { padding: 16px 18px; }
+.brief-caption, .news-story time { color: #a7baba; font: 11px var(--font-jetbrains-mono), monospace; }
+.brief-ranks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 16px 0 20px; }
+.brief-body h3 { font-size: 13px; font-weight: 650; color: #80f2c9; }
+.brief-ranks li { display: flex; justify-content: space-between; gap: 8px; padding-top: 7px; font-size: 13px; }
+.brief-ranks b, .route-table td:last-child { font-variant-numeric: tabular-nums; }
+.route-table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+.route-table th { color: #a7baba; font-weight: 400; }
+.route-table :is(th,td) { padding: 7px 0; border-bottom: 1px solid var(--edge); }
+.route-table :is(th,td):last-child { text-align: right; }
+.news-story { padding: 8px 0; border-bottom: 1px solid var(--edge); }
+.news-story a { display: block; font-size: 14px; }
+.news-story svg { display: inline; color: var(--mint); }
+.news-story a:hover { text-decoration: underline; }
+.console-header nav { flex-wrap: wrap; gap: 10px 18px; }
+@media(max-width: 900px) { .brief-grid { grid-template-columns: minmax(0,1fr); } }
+@media(max-width: 520px) { .brief-ranks { grid-template-columns: minmax(0,1fr); } }

@@ -61,7 +61,7 @@ export const LiveFeed = () => {
             >
               <span className="event-type"><i style={{ background: ATTACK_TYPE_COLORS[event.type] }} />{event.type}</span>
               <time>{formatLogTime(event.timestamp)}</time>
-              <span className="event-route">{event.source.code} <ArrowRight size={12} /> {event.target.code} · {event.port}</span>
+              <span className="event-route">{event.source.country} <ArrowRight size={12} /> {event.target.country}</span>
               <span className="event-severity" style={{ color: SEVERITY_COLORS[event.severity] }}>{event.severity}</span>
             </motion.button>
           ))}

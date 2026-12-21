@@ -8,7 +8,7 @@ export const TopBar = () => {
   return (
     <header className="console-header">
       <a href="#dashboard" className="brand"><Radar aria-hidden="true" /><span>Cyber<strong>Radar</strong></span></a>
-      <nav aria-label="Dashboard sections"><a href="#map">Threat map</a><a href="#feed">Event feed</a><a href="#analytics">Analytics</a></nav>
+      <nav aria-label="Dashboard sections"><a href="#map">Threat map</a><a href="#feed">Event feed</a><a href="#brief">Overview</a><a href="#news">News</a><a href="#analytics">Analytics</a></nav>
       <span className="source-label"><Radio size={15} />{simulated ? "Simulated data" : "Telemetry stream"}</span>
     </header>
   );
