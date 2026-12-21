@@ -44,7 +44,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
       <body
-        className={`${spaceGrotesk.variable} ${jetBrainsMono.variable} cyber-grid-bg bg-background text-foreground min-h-screen overflow-x-hidden font-sans antialiased selection:bg-cyan-400/25 selection:text-cyan-200`}
+        className={`${spaceGrotesk.variable} ${jetBrainsMono.variable} cyber-grid-bg bg-background text-foreground min-h-screen font-sans antialiased selection:bg-cyan-400/25 selection:text-cyan-200`}
       >
         {children}
       </body>

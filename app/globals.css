@@ -94,7 +94,7 @@
   body {
     background-color: var(--background);
     color: var(--foreground);
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   body.cyber-grid-bg {
@@ -335,3 +335,217 @@
 .profile-ranks li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--edge); font-size: 13px; }
 .profile-ranks ul { max-height: 150px; overflow: auto; }
 .profile-timing { padding: 12px; border-left: 2px solid var(--mint); background: #142624; margin-top: 16px; font-size: 13px; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 108px;
+}
+
+.console-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgb(9 15 18 / 94%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.console-header nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: #c1cfce;
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.console-header nav a:hover {
+  color: var(--mint);
+}
+
+.console-controls summary {
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: #10191c;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.console-controls summary:hover,
+.console-controls[open] summary {
+  border-color: #42645d;
+  background: #13201f;
+}
+
+.controls-hint {
+  color: #a7baba;
+  font-size: 11px;
+}
+
+.active-filter-count {
+  margin-left: auto;
+  border: 1px solid #35534c;
+  border-radius: 999px;
+  padding: 3px 8px;
+  color: var(--mint);
+  font: 10px var(--font-jetbrains-mono), monospace;
+}
+
+.console-controls[open] > div {
+  margin-top: 8px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  padding: 12px;
+  background: #0d1518;
+}
+
+.metric {
+  min-height: 116px;
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+
+.metric:hover {
+  transform: translateY(-2px);
+  border-color: #42645d;
+}
+
+.monitor-panel {
+  scroll-margin-top: 108px;
+  box-shadow: 0 14px 36px rgb(0 0 0 / 14%);
+}
+
+.event-row {
+  border-radius: 6px;
+  transition: background-color 140ms ease;
+}
+
+.event-row:hover,
+.event-row[data-highlighted="true"] {
+  background: #192c30;
+}
+
+.console-shell :is(a, button, summary, input, [role="switch"], [role="slider"]):focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 3px;
+}
+
+.feed-search:focus-within {
+  color: var(--mint);
+  border-bottom-color: #42645d;
+}
+
+@media (max-width: 900px) {
+  html {
+    scroll-padding-top: 132px;
+  }
+
+  .console-header {
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    padding-block: 10px;
+  }
+
+  .console-header nav {
+    order: 3;
+    width: 100%;
+    flex-wrap: nowrap;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .console-header nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .console-header nav a {
+    flex: 0 0 auto;
+    padding-inline: 8px;
+  }
+
+  .metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .monitor-panel {
+    scroll-margin-top: 132px;
+  }
+}
+
+@media (max-width: 620px) {
+  html {
+    scroll-padding-top: 126px;
+  }
+
+  .console-header {
+    gap: 8px 12px;
+    padding-inline: 16px;
+  }
+
+  .console-header nav {
+    margin-inline: -16px;
+    padding-inline: 16px;
+  }
+
+  .console-title {
+    padding-block: 24px 18px;
+  }
+
+  .console-title h1 {
+    font-size: clamp(36px, 11vw, 52px);
+  }
+
+  .console-title p {
+    max-width: 28rem;
+    line-height: 1.6;
+  }
+
+  .metric {
+    min-height: 104px;
+  }
+
+  .metric strong {
+    font-size: clamp(27px, 8vw, 34px);
+  }
+
+  .console-controls summary {
+    gap: 8px;
+  }
+
+  .controls-hint {
+    flex-basis: calc(100% - 30px);
+    margin-left: 26px;
+  }
+
+  .active-filter-count {
+    margin-left: 26px;
+  }
+
+  .console-controls[open] > div {
+    padding: 10px;
+  }
+
+  .monitor-panel {
+    scroll-margin-top: 126px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .console-header nav a,
+  .console-controls summary,
+  .metric,
+  .event-row {
+    transition: none;
+  }
+
+  .metric:hover {
+    transform: none;
+  }
+}
