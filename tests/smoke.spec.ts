@@ -5,6 +5,10 @@ test("homepage opens directly into the threat monitor", async ({ page }) => {
 
   await expect(page.getByRole("heading", { name: /Live Cyber Attack Map/i })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Threat monitor" })).toBeVisible();
+  await page.getByRole("button", { name: "Switch to 360-degree globe view" }).click();
+  await expect(page.getByRole("button", { name: "Switch to 2D map view" })).toBeVisible();
+  await page.getByRole("button", { name: "Switch to 2D map view" }).click();
+  await expect(page.getByRole("button", { name: "Switch to 360-degree globe view" })).toBeVisible();
   await expect(page.getByText("All events", { exact: true })).toBeVisible();
   await page.getByText("Stream controls & filters").click();
   await expect(page.getByRole("group", { name: "Playback speed" })).toBeVisible();

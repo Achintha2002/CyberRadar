@@ -1,6 +1,6 @@
 "use client";
 
-import { Pause, Play, Volume2, VolumeX, Maximize, RotateCw, Map, Globe } from "lucide-react";
+import { Pause, Play, Volume2, VolumeX, Maximize, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -12,12 +12,10 @@ export const ControlsBar = () => {
   const paused = useCyberStore((state) => state.paused);
   const speed = useCyberStore((state) => state.speed);
   const soundEnabled = useCyberStore((state) => state.soundEnabled);
-  const viewMode = useCyberStore((state) => state.viewMode);
   const filters = useCyberStore((state) => state.filters);
   const setPaused = useCyberStore((state) => state.setPaused);
   const setSpeed = useCyberStore((state) => state.setSpeed);
   const setSoundEnabled = useCyberStore((state) => state.setSoundEnabled);
-  const setViewMode = useCyberStore((state) => state.setViewMode);
   const setFilterTypes = useCyberStore((state) => state.setFilterTypes);
   const setFilterSeverities = useCyberStore((state) => state.setFilterSeverities);
   const setFilterCountry = useCyberStore((state) => state.setFilterCountry);
@@ -46,25 +44,6 @@ export const ControlsBar = () => {
       >
         {paused ? <Play className="mr-1 h-3.5 w-3.5" /> : <Pause className="mr-1 h-3.5 w-3.5" />}
         {paused ? "Resume" : "Pause"}
-      </Button>
-
-      <Button
-        variant={viewMode === "globe" ? "default" : "outline"}
-        size="sm"
-        className="border-white/20"
-        onClick={() => setViewMode("globe")}
-        aria-pressed={viewMode === "globe"}
-      >
-        <Globe className="mr-1 h-3.5 w-3.5" />3D globe
-      </Button>
-      <Button
-        variant={viewMode === "flat" ? "default" : "outline"}
-        size="sm"
-        className="border-white/20"
-        onClick={() => setViewMode("flat")}
-        aria-pressed={viewMode === "flat"}
-      >
-        <Map className="mr-1 h-3.5 w-3.5" />2D map
       </Button>
 
       <div className="flex w-36 items-center gap-2 rounded-md border border-white/15 bg-white/5 px-2 py-1 text-xs text-slate-300">

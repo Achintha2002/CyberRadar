@@ -102,6 +102,7 @@ export const Globe3D = ({ arcs, impacts, highlightedEventId, onCountrySelect }: 
         ringPropagationSpeed={2.2}
         ringRepeatPeriod={700}
       />
+      <div className="globe-controls-hint" role="note">Drag to rotate · scroll to zoom</div>
     </div>
   );
 };

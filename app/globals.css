@@ -336,6 +336,57 @@
 .profile-ranks ul { max-height: 150px; overflow: auto; }
 .profile-timing { padding: 12px; border-left: 2px solid var(--mint); background: #142624; margin-top: 16px; font-size: 13px; }
 
+.map-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 54px;
+  padding-inline: 20px;
+  border-bottom: 1px solid var(--edge);
+}
+
+.map-panel-heading h2 {
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  border: 0;
+  flex: 1;
+}
+
+.map-heading-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.map-heading-label svg {
+  flex: 0 0 auto;
+}
+
+.map-view-toggle {
+  flex: 0 0 auto;
+  gap: 7px;
+  min-height: 36px;
+  padding-inline: 10px;
+  white-space: nowrap;
+}
+
+.globe-controls-hint {
+  position: absolute;
+  z-index: 1;
+  bottom: 12px;
+  left: 12px;
+  pointer-events: none;
+  border: 1px solid #35534c;
+  border-radius: 999px;
+  padding: 6px 10px;
+  background: rgb(9 21 22 / 88%);
+  color: #b7d1ca;
+  font-size: 11px;
+}
+
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 108px;
@@ -492,6 +543,25 @@ html {
 
   .console-title {
     padding-block: 24px 18px;
+  }
+
+  .map-panel-heading {
+    gap: 8px;
+    padding-inline: 12px;
+  }
+
+  .map-panel-heading h2 {
+    font-size: clamp(14px, 4vw, 17px);
+  }
+
+  .map-heading-label {
+    gap: 7px;
+  }
+
+  .map-view-toggle {
+    gap: 5px;
+    padding-inline: 8px;
+    font-size: 11px;
   }
 
   .console-title h1 {

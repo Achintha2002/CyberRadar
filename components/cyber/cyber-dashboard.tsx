@@ -7,7 +7,8 @@ import { CountryProfile } from "@/components/cyber/country-profile";
 import { LiveFeed } from "@/components/cyber/live-feed";
 import { MapStage } from "@/components/cyber/map-stage";
 import { ControlsBar } from "@/components/cyber/controls-bar";
-import { Activity, Crosshair, Globe2, Layers3, SlidersHorizontal } from "lucide-react";
+import { Activity, Crosshair, Globe2, Layers3, Map, SlidersHorizontal } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { AttackBrief } from "./attack-brief";
 import { IncidentNews } from "./incident-news";
 import { ActivityTimeline } from "@/components/cyber/activity-timeline";
@@ -39,6 +40,8 @@ export const CyberDashboard = () => {
 
   const events = useCyberStore((s) => s.events);
   const filters = useCyberStore((s) => s.filters);
+  const viewMode = useCyberStore((s) => s.viewMode);
+  const setViewMode = useCyberStore((s) => s.setViewMode);
   const total = useCyberStore((s) => s.totalToday);
   const rate = useCyberStore((s) => s.attacksPerSecond);
   const countries = new Set(events.flatMap((e) => [e.source.code, e.target.code])).size;
@@ -79,7 +82,23 @@ export const CyberDashboard = () => {
         </details>
         <div className="monitor-grid">
           <section id="map" className="monitor-panel" aria-labelledby="map-title">
-            <h2 id="map-title"><Globe2 size={18} />Live cyber attack map</h2>
+            <div className="map-panel-heading">
+              <h2 id="map-title">
+                <span className="map-heading-label">
+                  {viewMode === "globe" ? <Globe2 size={18} /> : <Map size={18} />}
+                  Live cyber attack map
+                </span>
+              </h2>
+              <Button
+                size="sm"
+                className="map-view-toggle"
+                onClick={() => setViewMode(viewMode === "globe" ? "flat" : "globe")}
+                aria-label={`Switch to ${viewMode === "globe" ? "2D map" : "360-degree globe"} view`}
+              >
+                {viewMode === "globe" ? <Map size={15} /> : <Globe2 size={15} />}
+                {viewMode === "globe" ? "2D map" : "360° view"}
+              </Button>
+            </div>
             <div className="map-surface"><MapStage /></div>
             <CountryProfile />
           </section>
